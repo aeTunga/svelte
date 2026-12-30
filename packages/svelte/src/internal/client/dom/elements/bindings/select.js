@@ -114,6 +114,11 @@ export function select_option(select, value, mounting = false) {
 		return;
 	}
 
+	// Don't let an option with an `undefined` value override the default selection
+	if (mounting && value === undefined && select.querySelector('[selected]') !== null) {
+		return;
+	}
+
 	for (option of select.options) {
 		var option_value = get_option_value(option);
 		if (is(option_value, value)) {

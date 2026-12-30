@@ -315,7 +315,15 @@ function set_attributes(
 		for (var key in prev) {
 			// don't null our internal $$onX listeners
 			if (!(key in next) && key[0] + key[1] !== '$$') {
-				next[key] = null;
+				if (is_option_element && key === 'value') {
+					// no value (as opposed to `null`) means the option uses its text
+					remove_attribute(element, key);
+					// @ts-ignore
+					delete element.__value;
+					delete current[key];
+				} else {
+					next[key] = null;
+				}
 			}
 		}
 
@@ -358,12 +366,6 @@ function set_attributes(
 				// the value is set to the text content of the option element, and setting the value
 				// to null or undefined means the value is set to the string "null" or "undefined".
 				// To align with how we handle this case in non-spread-scenarios, this logic is needed.
-				// There's a super-edge-case bug here that is left in favor of smaller code size:
-				// Because of the "set missing props to null" logic above, we can't differentiate
-				// between a missing value and an explicitly set value of null or undefined. That means
-				// that once set, the value attribute of an <option> element can't be removed. This is
-				// a very rare edge case, and removing the attribute altogether isn't possible either
-				// for the <option value={undefined}> case, so we're not losing any functionality here.
 				// @ts-ignore
 				element.value = '';
 				// @ts-ignore keep the nullish value so that `bind:value` on the parent <select> gets it back
